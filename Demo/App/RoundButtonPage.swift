@@ -5,7 +5,7 @@ struct RoundButtonPage: View {
     @State private var message = ""
 
     var body: some View {
-        Page(title: "圆形按钮", basis: "44×44，是 Apple 界面指南里 iOS 控件的默认大小。透明玻璃浮在内容上，淡紫放在页面上。") {
+        Page(title: "圆形按钮", basis: "44×44，是 Apple 界面指南里 iOS 控件的默认大小。透明玻璃浮在内容上，另一种放在页面上。") {
             Item("透明玻璃，浮在内容上") {
                 Color.clear.frame(height: 172)
                     .background { Image("sunset").resizable().scaledToFill().accessibilityLabel("海边日落") }
@@ -20,7 +20,7 @@ struct RoundButtonPage: View {
                     }
             }
             Item("透明玻璃") { states("打字", icon: "keyboard", .clear) }
-            Item("淡紫") { PlainPiece { states("添加", icon: "plus", .pale) } }
+            Item("放在页面上") { PlainPiece { states("添加", icon: "plus", .pale) } }
             Item("用在页头") {
                 HStack(spacing: 8) {
                     RoundButton("返回", icon: Image("chevron-left"), .clear, iconSize: 24) {}

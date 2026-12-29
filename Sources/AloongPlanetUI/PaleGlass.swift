@@ -1,23 +1,31 @@
 import SwiftUI
 
-/// How deep the violet of `paleGlass(_:in:)` is.
+/// How strong the color of `paleGlass(_:in:)` is.
 public enum PaleGlassDepth: Sendable {
     /// For what is the person's own, and for what is chosen.
     case regular
-    /// One step deeper, for the main action of a screen.
+    /// Stronger, for the main action of a screen.
     case main
 }
 
 extension View {
-    /// Puts pale violet glass behind the view: one even color with one even line around it.
+    /// Puts the theme's pale glass behind the view: one even color with one even line around it.
+    ///
+    /// In purple it is pale violet, a step deeper for the main action. Green has no pale green: what is the person's own or
+    /// chosen has a green line around white, or around gray in dark, and the main action is solid green.
     ///
     /// It has no gradient and no light along its top edge. The eye takes light to come from above, so a ground that
     /// gets darker downwards looks tilted, and one that gets lighter downwards looks hollow.
     public func paleGlass(_ depth: PaleGlassDepth = .regular, in shape: some InsettableShape) -> some View {
-        background {
-            shape.fill(depth == .main ? Palette.main : Palette.accentPale)
-                .overlay { shape.strokeBorder(depth == .main ? Palette.mainLine : Palette.accentPaleLine) }
+        switch depth {
+        case .regular: evenGround(Palette.chosen, line: Palette.chosenLine, in: shape)
+        case .main: evenGround(Palette.main, line: Palette.mainLine, in: shape)
         }
+    }
+
+    /// One even color with one even line around it.
+    func evenGround(_ color: Color, line: Color, in shape: some InsettableShape) -> some View {
+        background { shape.fill(color).overlay { shape.strokeBorder(line) } }
     }
 }
 

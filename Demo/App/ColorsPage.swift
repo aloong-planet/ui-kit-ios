@@ -2,11 +2,15 @@ import AloongPlanetUI
 import SwiftUI
 
 struct ColorsPage: View {
+    @AppStorage("theme") private var theme = Theme.purple
+
     var body: some View {
-        Page(title: "颜色", basis: "字和紫色取自 ui-kit，底色由手机自己定。") {
-            Item("取自 ui-kit，左浅右深") {
+        let isGreen = theme == .green
+        Page(title: "颜色", basis: isGreen ? "都取自 ui-kit 的绿色主题。" : "字和紫色取自 ui-kit，底色由手机自己定。") {
+            Item("字和主题色，左浅右深") {
                 Swatches([("字", .ink), ("次要字", .inkSecondary), ("箭头、停用", .inkFaint), ("分隔线", .line),
-                          ("强调字", .accent), ("危险", .danger), ("实心紫", .accentSolid), ("淡紫", .accentPale)])
+                          ("强调字", .accent), ("危险", .danger), (isGreen ? "实心绿" : "实心紫", .accentSolid),
+                          (isGreen ? "圆形按钮" : "淡紫", .accentPale)])
             }
             Item("底色") {
                 Swatches([("页面", .groupedPage), ("卡片", .card), ("对方气泡", .bubble), ("灰按钮", .well)])

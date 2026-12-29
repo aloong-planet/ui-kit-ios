@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// The kit's colors, named after what they are for. Each has a light and a dark value and follows the color scheme.
+/// The kit's colors, named after what they are for. Each has a light and a dark value in every theme, and follows the
+/// color scheme and the theme.
 extension ShapeStyle where Self == Color {
     /// Text and icons.
     public static var ink: Color { Palette.ink }
@@ -15,11 +16,11 @@ extension ShapeStyle where Self == Color {
     public static var accent: Color { Palette.accent }
     /// Text of an action that destroys something.
     public static var danger: Color { Palette.danger }
-    /// Solid violet, for marks no larger than a count or a switch.
+    /// The theme's color as a solid ground, for marks no larger than a count or a switch.
     public static var accentSolid: Color { Palette.accentSolid }
-    /// Text and icons on solid violet and on an icon's tile.
+    /// Text and icons on that solid ground and on an icon's tile.
     public static var onAccentSolid: Color { Palette.onAccentSolid }
-    /// The pale violet of `paleGlass(_:in:)`, without its line.
+    /// A pale ground for what has no line around it: pale violet, or gray in green.
     public static var accentPale: Color { Palette.accentPale }
 
     /// The ground of a screen made of groups of rows.
@@ -30,7 +31,7 @@ extension ShapeStyle where Self == Color {
     public static var card: Color { Palette.card }
     /// What the other side said, and a field to type in.
     public static var bubble: Color { Palette.bubble }
-    /// A gray button, and a violet one that is switched off.
+    /// A gray button, and a main one that is switched off.
     public static var well: Color { Palette.well }
 }
 
@@ -54,32 +55,49 @@ public enum TileColor: CaseIterable, Sendable {
 
 enum Palette {
     // Shared with ui-kit
-    static let ink = Color(ThemeColors.foreground)
-    static let inkSecondary = Color(ThemeColors.mutedForeground)
-    static let inkFaint = Color(ThemeColors.faintForeground)
-    static let line = Color(ThemeColors.line)
-    static let accent = Color(ThemeColors.accentForeground)
-    static let danger = Color(ThemeColors.errorBorder)
-    static let onMain = Color(ThemeColors.tonalPrimaryForeground)
-    // Light's value in dark too: ui-kit's primary is a light violet there, on which white cannot be read.
-    static let accentSolid = Color(ColorPair(both: ThemeColors.primary.light))
-    static let onAccentSolid = Color(ColorPair(both: ThemeColors.primaryForeground.light))
+    static let ink = Color { $0.foreground }
+    static let inkSecondary = Color { $0.mutedForeground }
+    static let inkFaint = Color { $0.faintForeground }
+    static let line = Color { $0.line }
+    static let accent = Color { $0.accentForeground }
+    static let danger = Color { $0.errorBorder }
+    static let onMain = Color { $0.tonalPrimaryForeground }
+    // Light's value in dark too: ui-kit's primary is a light color there, on which white cannot be read.
+    static let accentSolid = Color { ColorPair(both: $0.primary.light) }
+    static let onAccentSolid = Color { ColorPair(both: $0.primaryForeground.light) }
+    static let press = Color { ColorPair(light: $0.line.light.at(0.12), dark: $0.line.dark.at(0.07)) }
 
-    // Pale violet glass: ui-kit's tint, as strong as the phone's grounds need it. The lines are a little lighter in dark.
-    private static let tint = ThemeColors.badge, tintLine = RGBA(0xAA87EB)
-    static let accentPale = Color(ColorPair(light: tint.light.at(0.15), dark: tint.dark.at(0.24)))
-    static let accentPaleLine = Color(ColorPair(light: tint.light.at(0.22), dark: tintLine.at(0.32)))
-    static let main = Color(ColorPair(light: tint.light.at(0.32), dark: tint.dark.at(0.45)))
-    static let mainLine = Color(ColorPair(light: tint.light.at(0.32), dark: tintLine.at(0.40)))
+    // Purple's pale glass is ui-kit's tint, as strong as the phone's grounds need it, with lines a little lighter in dark.
+    private static let purple = ThemeColors.purple, tint = purple.badge, tintLine = RGBA(0xAA87EB)
+    private static let pale = ColorPair(light: tint.light.at(0.15), dark: tint.dark.at(0.24))
+    private static let paleLine = ColorPair(light: tint.light.at(0.22), dark: tintLine.at(0.32))
+    private static let solid = ColorPair(both: purple.primary.light)
+    // Green has no green grounds but the main button and a switch that is on, as in ui-kit: what is the person's own or
+    // chosen is told by its line, a round button by its icon and a count by its number. White is a ground only with a line:
+    // without one it would not be seen on a white page.
+    private static let green = ThemeColors.green, none = ColorPair(both: RGBA(0, 0))
+    private static let gray = ColorPair(light: green.accentStrong.light, dark: green.accent.dark)
 
-    // The phone's own
-    static let groupedPage = Color(ColorPair(light: RGBA(0xF2F2F7), dark: RGBA(0x0E0E11)))
-    static let plainPage = Color(ColorPair(light: RGBA(0xFFFFFF), dark: RGBA(0x0E0E11)))
-    static let card = Color(ColorPair(light: RGBA(0xFFFFFF), dark: RGBA(0x1C1C20)))
-    static let bubble = Color(ColorPair(light: RGBA(0xF1F1F4), dark: RGBA(0x26262B)))
-    static let well = Color(ColorPair(light: RGBA(0xE8E8ED), dark: RGBA(0x2E2E34)))
-    static let press = Color(ColorPair(light: RGBA(0x3C384C, 0.12), dark: RGBA(0xFFFFFF, 0.07)))
+    static let accentPale = Color(purple: pale, green: gray)
+    static let accentPaleLine = Color(purple: paleLine, green: none)
+    static let chosen = Color(purple: pale, green: green.chosen)
+    static let chosenLine = Color(purple: paleLine, green: green.chosenBorder)
+    static let main = Color(purple: ColorPair(light: tint.light.at(0.32), dark: tint.dark.at(0.45)), green: green.tonalPrimary)
+    static let mainLine = Color(purple: ColorPair(light: tint.light.at(0.32), dark: tintLine.at(0.40)), green: none)
+    static let count = Color(purple: solid, green: green.badge)
+    static let onCount = Color(purple: ColorPair(both: purple.primaryForeground.light), green: green.accentForeground)
+    static let switchedOn = Color(purple: solid, green: green.mark)
 
+    // Purple's grounds are the phone's own. Green's are grays of ui-kit's that stand about as far from the page.
+    static let groupedPage = Color(purple: ColorPair(light: RGBA(0xF2F2F7), dark: RGBA(0x0E0E11)), green: green.background)
+    static let plainPage = Color(purple: ColorPair(light: RGBA(0xFFFFFF), dark: RGBA(0x0E0E11)),
+                                 green: ColorPair(light: green.card.light, dark: green.background.dark))
+    static let card = Color(purple: ColorPair(light: RGBA(0xFFFFFF), dark: RGBA(0x1C1C20)), green: green.card)
+    static let bubble = Color(purple: ColorPair(light: RGBA(0xF1F1F4), dark: RGBA(0x26262B)),
+                              green: ColorPair(light: green.accent.light, dark: green.muted.dark))
+    static let well = Color(purple: ColorPair(light: RGBA(0xE8E8ED), dark: RGBA(0x2E2E34)), green: gray)
+
+    // The same in every theme: an app gives each icon a color of its own.
     static let tileViolet = Color(ColorPair(light: RGBA(0x7C56BE), dark: RGBA(0x8A66CC)))
     static let tileBlue = Color(ColorPair(light: RGBA(0x2F6FD6), dark: RGBA(0x3F7DE0)))
     static let tileGreen = Color(ColorPair(light: RGBA(0x1E8E55), dark: RGBA(0x2A9A62)))
@@ -113,9 +131,18 @@ extension ColorPair {
 }
 
 extension Color {
-    init(_ pair: ColorPair) {
-        self.init(uiColor: UIColor { UIColor($0.userInterfaceStyle == .dark ? pair.dark : pair.light) })
+    /// The same in every theme
+    init(_ pair: ColorPair) { self.init(purple: pair, green: pair) }
+
+    init(purple: ColorPair, green: ColorPair) {
+        self.init(uiColor: UIColor { traits in
+            let pair = switch Theme.current { case .purple: purple; case .green: green }
+            return UIColor(traits.userInterfaceStyle == .dark ? pair.dark : pair.light)
+        })
     }
+
+    /// Worked out in the same way from each theme's colors
+    init(_ pair: (ThemeColors) -> ColorPair) { self.init(purple: pair(.purple), green: pair(.green)) }
 }
 
 extension UIColor {

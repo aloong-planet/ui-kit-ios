@@ -1,14 +1,14 @@
 # ui-kit-ios
 
-SwiftUI parts for iPhone apps, in the colors of [ui-kit](https://github.com/aloong-planet/ui-kit), light and dark. They
-need iOS 16.4 or later.
+SwiftUI parts for iPhone apps, in the colors of [ui-kit](https://github.com/aloong-planet/ui-kit): its themes purple and
+green, light and dark. They need iOS 16.4 or later.
 
 ## Parts
 
 | Part | In code |
 |---|---|
 | Colors, named after what they are for | `.ink`, `.inkSecondary`, `.accent`, `.card`, `.groupedPage`, … and `TileColor` for the tiles behind icons |
-| Pale violet glass, for what is the person's own, what is chosen and the main action | `.paleGlass(in:)`, `.paleGlass(.main, in:)`, `.bubble(isMine:)` for the outline of a message |
+| Pale glass, for what is the person's own, what is chosen and the main action: pale violet in purple; in green a green line around white or gray, and solid green for the main action | `.paleGlass(in:)`, `.paleGlass(.main, in:)`, `.bubble(isMine:)` for the outline of a message |
 | Clear glass, for what floats over content | `.clearGlass(in:)` |
 | Group of rows on a card | `CardGroup`, `CardGroupMetrics` for the distances around it |
 | Rows | `LinkRow`, `ToggleRow`, `ActionRow`, `ValueRow`, each with a `RowIcon` or without |
@@ -44,6 +44,12 @@ ScrollView {
 
 Titles are localized keys; values are shown as they are. Icons are the app's own: template images, best as vectors.
 
+An app is purple unless its first view names another theme. The theme holds for the whole app, sheets included:
+
+```swift
+WindowGroup { HomePage().theme(.green) }
+```
+
 ## Demo
 
 `Demo/Demo.xcodeproj` is an app that shows every part in each of its states, and three samples of whole screens. To run it
@@ -53,14 +59,15 @@ on a phone, choose your team under Signing & Capabilities, or pass it on:
 xcodebuild -project Demo/Demo.xcodeproj -scheme Demo -destination 'generic/platform=iOS' DEVELOPMENT_TEAM=… build
 ```
 
-`-page rows` as a launch argument opens one page at once, for screenshots; the names are in `DemoPage`.
+`-page rows` as a launch argument opens one page at once, for screenshots; the names are in `DemoPage`. `-theme green`
+does so in green.
 
 ## Development
 
 | Command | What it does |
 |---|---|
 | `xcodebuild test -scheme ui-kit-ios -destination 'platform=iOS Simulator,name=…'` | Tests contrast, sizes and the even color of the buttons |
-| `scripts/theme-colors.py <checkout of ui-kit>` | Takes the shared colors from ui-kit's theme again; with `--check` it only says whether they differ |
+| `scripts/theme-colors.py <checkout of ui-kit>` | Takes the shared colors from ui-kit's themes again; with `--check` it only says whether they differ |
 
 A new part, or a new look of one:
 

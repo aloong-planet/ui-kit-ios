@@ -4,7 +4,7 @@
     scripts/theme-colors.py <checkout of aloong-planet/ui-kit>           writes Sources/AloongPlanetUI/ThemeColors.swift
     scripts/theme-colors.py --check <checkout of aloong-planet/ui-kit>   changes nothing, fails when that file would differ
 
-Reads the glass look in purple, light (`:root`) and dark (`:root.dark`), as it stands in the checkout.
+Reads the glass look as it stands in the checkout, each theme in light and in dark.
 """
 import pathlib, re, subprocess, sys
 
@@ -18,8 +18,23 @@ TOKENS = {
     "errorBorder": "--error-border",
     "primary": "--primary",
     "primaryForeground": "--primary-foreground",
+    "mark": "--mark",
     "badge": "--badge",
+    "chosen": "--chosen",
+    "chosenBorder": "--chosen-border",
+    "tonalPrimary": "--tonal-primary",
     "tonalPrimaryForeground": "--tonal-primary-foreground",
+    "background": "--background",
+    "card": "--card",
+    "muted": "--muted",
+    "accent": "--accent",
+    "accentStrong": "--accent-strong",
+}
+# Each theme, and the blocks of the stylesheet that hold in it, in light and in dark. A later block wins.
+GREEN = ':root[data-theme="green"]'
+THEMES = {
+    "purple": ([":root"], [":root", ":root.dark"]),
+    "green": ([":root", GREEN], [":root", ":root.dark", GREEN, ':root.dark[data-theme="green"]']),
 }
 TARGET = pathlib.Path(__file__).resolve().parent.parent / "Sources/AloongPlanetUI/ThemeColors.swift"
 
@@ -51,8 +66,8 @@ def color(value, tokens):
         return *(int(match[1][at:at + 2], 16) for at in (0, 2, 4)), 1
     if match := re.fullmatch(r"rgba\((.*)\)", value):
         return tuple(float(part) for part in match[1].split(","))
-    if match := re.fullmatch(r"var\((--[\w-]+)\)", value):
-        return color(tokens[match[1]], tokens)
+    if match := re.fullmatch(r"var\((--[\w-]+)(?:, (.*))?\)", value):
+        return color(tokens[match[1]] if match[1] in tokens or not match[2] else match[2], tokens)
     if match := re.fullmatch(r"color-mix\(in srgb, (.*)\)", value):
         first, second = parts(match[1])
         first, share = first.rsplit(" ", 1)
@@ -61,6 +76,14 @@ def color(value, tokens):
         alpha = a[3] * share + b[3] * (1 - share)
         return *((a[at] * a[3] * share + b[at] * b[3] * (1 - share)) / alpha for at in range(3)), alpha
     raise ValueError(f"cannot read the color {value}")
+
+
+def values(css, blocks):
+    """The colors of TOKENS where these blocks of the stylesheet hold."""
+    tokens = {}
+    for block in blocks:
+        tokens |= declarations(css, block)
+    return [color(tokens[token], tokens) for token in TOKENS.values()]
 
 
 def swift(value):
@@ -74,19 +97,18 @@ def main():
         sys.exit(__doc__)
     kit = pathlib.Path(arguments[0])
     css = (kit / "packages/ui/src/theme.css").read_text()
-    light = declarations(css, ":root")
-    dark = light | declarations(css, ":root.dark")
     lines = [
         "// Written by scripts/theme-colors.py from ui-kit's packages/ui/src/theme.css. Do not edit: run the script again.",
         "",
         "/// The colors this package shares with ui-kit, under the names of ui-kit's tokens.",
-        "enum ThemeColors {",
-        *(f"    static let {name} = ColorPair(light: RGBA({swift(color(light[token], light))}), dark: RGBA({swift(color(dark[token], dark))}))"
-          for name, token in TOKENS.items()),
-        "}",
-        "",
+        "struct ThemeColors: Sendable {",
+        *(f"    let {name}: ColorPair" for name in TOKENS),
     ]
-    text = "\n".join(lines)
+    for theme, (light, dark) in THEMES.items():
+        pairs = [f"        {name}: ColorPair(light: RGBA({swift(a)}), dark: RGBA({swift(b)}))"
+                 for name, a, b in zip(TOKENS, values(css, light), values(css, dark))]
+        lines += ["", f"    static let {theme} = ThemeColors(", ",\n".join(pairs) + ")"]
+    text = "\n".join([*lines, "}", ""])
     if "--check" in sys.argv:
         if TARGET.read_text() != text:
             sys.exit(f"{TARGET.name} differs from ui-kit's theme: run scripts/theme-colors.py {arguments[0]}")

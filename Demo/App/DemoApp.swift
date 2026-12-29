@@ -3,15 +3,17 @@ import SwiftUI
 
 @main
 struct DemoApp: App {
+    @AppStorage("theme") private var theme = Theme.purple
     @AppStorage("appearance") private var appearance = Appearance.system
     @State private var path = Self.start
 
     var body: some Scene {
         WindowGroup {
             NavigationStack(path: $path) {
-                HomePage(appearance: $appearance)
+                HomePage(theme: $theme, appearance: $appearance)
                     .navigationDestination(for: DemoPage.self) { $0.view }
             }
+            .theme(theme)
             .environment(\.switchAppearance, SwitchAppearance { appearance = $0 == .dark ? .light : .dark })
             .preferredColorScheme(appearance.colorScheme)
         }
@@ -39,6 +41,15 @@ enum DemoPage: String, Hashable {
         case .plugins: EmptyPage(title: "管理插件")
         case .name: NamePage()
         case .empty: EmptyPage(title: "下一页")
+        }
+    }
+}
+
+extension Theme {
+    var name: LocalizedStringKey {
+        switch self {
+        case .purple: "紫色"
+        case .green: "绿色"
         }
     }
 }
