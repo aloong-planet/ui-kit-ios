@@ -82,7 +82,7 @@ public struct ToggleRow: View {
 
     public var body: some View {
         Toggle(isOn: $isOn) { label.padding(.trailing, 6) }
-            .tint(.accentSolid)
+            .tint(Palette.switchedOn)
             .rowFrame(hasIcon: label.icon != nil)
     }
 }
@@ -179,9 +179,9 @@ struct RowArrow: View {
     var body: some View {
         HStack(spacing: 6) {
             if count > 0 {
-                Text(verbatim: "\(count)").font(.footnote.bold()).foregroundStyle(.onAccentSolid)
+                Text(verbatim: "\(count)").font(.footnote.bold()).foregroundStyle(Palette.onCount)
                     .padding(.horizontal, 7).frame(minWidth: badge, minHeight: badge)
-                    .background(.accentSolid, in: Capsule(style: .circular))
+                    .background(Palette.count, in: Capsule(style: .circular))
                     .accessibilityLabel(countName.map { Text($0) } ?? Text(verbatim: "\(count)"))
             }
             ArrowShape()

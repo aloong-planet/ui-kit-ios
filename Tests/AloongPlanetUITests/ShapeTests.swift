@@ -49,12 +49,15 @@ final class SizeTests: XCTestCase {
 /// A main button that got darker downwards looked tilted in light, and hollow in dark.
 @MainActor
 final class EvenGroundTests: XCTestCase {
+    override func tearDown() async throws { Theme.current = .purple }
+
     func testMainButton() throws { try assertEven { WideButton("") {} } }
     func testGrayButton() throws { try assertEven { WideButton("", style: .gray) {} } }
     func testPaleRoundButton() throws { try assertEven { Color.clear.frame(width: 200, height: 50).paleGlass(in: Capsule()) } }
 
     private func assertEven(@ViewBuilder _ view: () -> some View, line: UInt = #line) throws {
-        for scheme in [ColorScheme.light, .dark] {
+        for (theme, scheme) in Theme.allCases.flatMap({ [($0, ColorScheme.light), ($0, .dark)] }) {
+            Theme.current = theme
             let renderer = ImageRenderer(content: view().frame(width: 200).background(.card).environment(\.colorScheme, scheme))
             renderer.scale = 3
             let image = try XCTUnwrap(renderer.cgImage, line: line)
@@ -68,7 +71,7 @@ final class EvenGroundTests: XCTestCase {
             func assertSame(_ rows: some Sequence<Int>, _ what: String) {
                 let colors = Set(rows.map { column[$0] })
                 let spread = (0..<3).map { part in colors.map { $0[part] }.max()! - colors.map { $0[part] }.min()! }.max()!
-                XCTAssertLessThanOrEqual(spread, 1, "\(what), \(scheme)", line: line)
+                XCTAssertLessThanOrEqual(spread, 1, "\(what), \(theme), \(scheme)", line: line)
             }
             assertSame(6..<(image.height - 6), "the ground")
             assertSame([1, image.height - 2], "the line")

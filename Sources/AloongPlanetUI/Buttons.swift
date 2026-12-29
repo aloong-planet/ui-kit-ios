@@ -12,7 +12,7 @@ public struct RoundButtonStyle: ButtonStyle {
     public enum Ground: Sendable {
         /// Clear glass, for a button that floats over content, such as the way back at the head of a screen.
         case clear
-        /// Pale violet, for a button that lies on the screen's ground.
+        /// Pale violet, or gray in green, for a button that lies on the screen's ground.
         case pale
     }
 
@@ -46,7 +46,7 @@ private struct RoundFace<Label: View>: View {
         Group {
             switch ground {
             case .clear: face.clearGlass(in: Circle())
-            case .pale where isEnabled: face.paleGlass(in: Circle())
+            case .pale where isEnabled: face.evenGround(.accentPale, line: Palette.accentPaleLine, in: Circle())
             case .pale: face.background(.well, in: Circle())
             }
         }
@@ -96,7 +96,7 @@ public struct WideButtonStyle: ButtonStyle {
 }
 
 extension ButtonStyle where Self == WideButtonStyle {
-    /// The one main action of a screen, on the deeper pale violet.
+    /// The one main action of a screen, on the deeper pale violet or on solid green.
     public static var main: WideButtonStyle { WideButtonStyle(kind: .main) }
     /// Another action, beside the main one.
     public static var gray: WideButtonStyle { WideButtonStyle(kind: .gray) }
