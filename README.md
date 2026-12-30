@@ -78,6 +78,8 @@ A new part, or a new look of one:
 Buttons are seen from straight above: one even color with one even line. A color that gets darker or lighter downwards makes
 a button look tilted or hollow.
 
+A switch that is on is green in every theme, as the iPhone's own is.
+
 ## Licenses
 
 MIT, see [LICENSE](LICENSE). The arrow of the rows and the demo's icons are from [Lucide](https://lucide.dev), see
