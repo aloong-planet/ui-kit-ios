@@ -16,7 +16,7 @@ extension ShapeStyle where Self == Color {
     public static var accent: Color { Palette.accent }
     /// Text of an action that destroys something.
     public static var danger: Color { Palette.danger }
-    /// The theme's color as a solid ground, for marks no larger than a count or a switch.
+    /// The theme's color as a solid ground, for marks no larger than a count.
     public static var accentSolid: Color { Palette.accentSolid }
     /// Text and icons on that solid ground and on an icon's tile.
     public static var onAccentSolid: Color { Palette.onAccentSolid }
@@ -86,7 +86,8 @@ enum Palette {
     static let mainLine = Color(purple: ColorPair(light: tint.light.at(0.32), dark: tintLine.at(0.40)), green: none)
     static let count = Color(purple: solid, green: green.badge)
     static let onCount = Color(purple: ColorPair(both: purple.primaryForeground.light), green: green.accentForeground)
-    static let switchedOn = Color(purple: solid, green: green.mark)
+    // Green in every theme, as the iPhone's own switch is.
+    static let switchedOn = Color(purple: ColorPair(light: RGBA(0x34C759), dark: RGBA(0x30B653)), green: green.mark)
 
     // Purple's grounds are the phone's own. Green's are grays of ui-kit's that stand about as far from the page.
     static let groupedPage = Color(purple: ColorPair(light: RGBA(0xF2F2F7), dark: RGBA(0x0E0E11)), green: green.background)

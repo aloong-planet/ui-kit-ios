@@ -50,6 +50,19 @@ final class ColorTests: XCTestCase {
         XCTAssertEqual(RGB(main, light).hex, "#8B67C9")
     }
 
+    func testSwitchIsGreenInEveryTheme() {
+        for theme in Theme.allCases {
+            Theme.current = theme
+            for style in [UIUserInterfaceStyle.light, .dark] {
+                var hue = CGFloat(0), alpha = CGFloat(0)
+                UIColor(Palette.switchedOn).resolvedColor(with: UITraitCollection(userInterfaceStyle: style)).getHue(&hue, saturation: nil, brightness: nil, alpha: &alpha)
+                XCTAssertEqual(alpha, 1)
+                // Pure green is at 120 degrees, yellow at 60 and cyan at 180.
+                XCTAssertEqual(hue * 360, 120, accuracy: 40, "\(theme), \(style == .dark ? "dark" : "light")")
+            }
+        }
+    }
+
     /// The main button and a switch that is on are green. Whatever else has a ground is white, gray or black.
     func testGreenHasNoGreenGrounds() {
         Theme.current = .green

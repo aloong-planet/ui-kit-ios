@@ -9,7 +9,7 @@ struct PaleGlassPage: View {
     var body: some View {
         Page(title: "主题色的用法", basis: theme == .green
             ? "底色不带绿：自己的和选中的用一圈绿线表示。实心绿只用在主要操作和开关上。"
-            : "淡紫表示自己的、选中的和主要操作。实心紫只用在小面积上，比如计数和开关。") {
+            : "淡紫表示自己的、选中的和主要操作。实心紫只用在小面积上，比如计数。") {
             Item("自己发的") {
                 PlainPiece {
                     VStack(spacing: 8) {
