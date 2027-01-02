@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>iPhone 组件预览</title>
+<meta name="description" content="ui-kit-ios 的 SwiftUI 组件：真实画面、各种状态、代码和颜色。上方切换主题和外观。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* The names of the colors are the kit's, see the script below. */
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--groupedPage);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,figure,pre{margin:0;padding:0}
+h1{font-size:clamp(36px,4.4vw,52px);line-height:1.1;letter-spacing:-.01em}
+h2{font-size:30px;line-height:1.2;margin-bottom:36px}
+h3{font-size:19px;line-height:1.35}
+a{color:var(--accent);text-underline-offset:3px}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+code,pre{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"PingFang SC",monospace}
+.wrap{max-width:1180px;margin-inline:auto;padding-inline:clamp(16px,4vw,40px)}
+
+/* The two switches stay in reach; the links beside them only where there is room. */
+.bar{position:sticky;top:0;z-index:5;background:var(--groupedPage);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:28px;min-height:60px}
+.switches{display:flex;gap:20px;flex:none}
+.switches>div{display:flex;gap:6px}
+.chip{position:relative;height:36px;padding:0 15px;border-radius:18px;background:var(--well);font-size:15px;font-weight:600;white-space:nowrap}
+.chip::after{content:"";position:absolute;inset:-4px -3px}
+.chip[aria-pressed=true]{color:var(--accent);background:var(--chosen);box-shadow:inset 0 0 0 1px var(--chosenLine)}
+.chip:focus-visible{border-radius:18px}
+.links{display:flex;gap:22px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.links a{flex:none;color:var(--inkSecondary);text-decoration:none;font-size:15px;padding-block:10px}
+.links a:hover{color:var(--ink)}
+
+.hero{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:64px;align-items:center;padding-block:44px 72px}
+.hero p{margin-top:18px}
+.hero .small{font-size:14px;color:var(--inkSecondary)}
+.phones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2.2vw,28px)}
+.phones figure{container-type:inline-size}
+.phones button{position:relative;display:block;width:100%;padding:2.6cqw;border-radius:17.4cqw;background:#08080a;box-shadow:inset 0 0 0 .7cqw #4b4b52,0 8cqw 14cqw -9cqw #0000004d}
+.phones button::after{content:"";position:absolute;left:35%;top:5.6cqw;width:30%;height:8.6cqw;border-radius:9cqw;background:#000}
+.phones img{display:block;width:100%;height:auto;border-radius:14.8cqw}
+.phones figcaption{margin-top:14px;text-align:center;font-size:14px;color:var(--inkSecondary)}
+.turn{display:none;justify-content:center;gap:12px}
+.turn button{width:44px;height:44px;border-radius:22px;background:var(--well);display:grid;place-items:center}
+.turn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+section{padding-block:56px 24px;border-top:1px solid var(--line)}
+.example{display:grid;grid-template:"shot words" auto "shot code" 1fr/370px minmax(0,1fr);column-gap:56px;margin-bottom:52px}
+.step{grid-template:"words code" auto/370px minmax(0,1fr);margin-bottom:28px}
+.words{grid-area:words}
+.words p{margin-top:6px;color:var(--inkSecondary);max-width:38em}
+/* A picture has the page's own color around the part: 16 points at the sides, 20 above and below. The part lines up with the text. */
+.shot{grid-area:shot;position:relative;width:402px;margin:-20px -16px;align-self:start}
+.shot img{display:block;width:100%;height:auto}
+/* A choice lies over the picture without it, cut to its place, and shows while its button is on. */
+.shot button{position:absolute;border-radius:24px}
+.shot button+img{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .16s}
+.shot button[aria-pressed=true]+img,.shot button[aria-checked=true]+img{opacity:1}
+.code{grid-area:code;margin-top:16px;align-self:start;background:var(--card);border-radius:14px}
+.step .code{margin-top:0}
+.code>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 8px 0 16px;font-size:13px;color:var(--inkSecondary)}
+.copy{position:relative;min-height:36px;padding:0 10px;border-radius:8px;font-size:13px;font-weight:600;color:var(--accent)}
+.copy::after{content:"";position:absolute;inset:-4px}
+.copy:hover{background:var(--well)}
+pre{overflow-x:auto;padding:4px 16px 16px;font-size:13.5px;line-height:1.7}
+pre b{font-weight:600}
+pre i{font-style:normal;color:var(--accent)}
+
+.colors{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:28px 20px;margin-block:18px 44px}
+.swatch{position:relative;display:flex;align-items:center;height:72px;padding-inline:16px;border-radius:14px;overflow:hidden;background:var(--card);font-size:22px;font-weight:600}
+.swatch .full{position:absolute;inset:0}
+.swatch::after{content:"";position:absolute;inset:0;border-radius:14px;box-shadow:inset 0 0 0 1px var(--line)}
+.colors code{display:block;margin-top:10px;font-size:14px;font-weight:600}
+.colors p{font-size:14px;line-height:1.5;color:var(--inkSecondary)}
+.colors .value{font-size:13px;font-weight:400;margin-top:4px;color:var(--inkSecondary)}
+.tiles{grid-template-columns:repeat(8,minmax(0,1fr));gap:20px 14px}
+.tiles .swatch{height:60px}
+footer{padding-block:8px 56px;font-size:14px;color:var(--inkSecondary)}
+
+dialog{padding:0;border:0;background:none;max-width:none;max-height:none;margin:auto;overflow:visible}
+dialog::backdrop{background:#000000b3}
+dialog img{display:block;width:auto;height:min(874px,calc(100dvh - 96px));border-radius:7cqh}
+dialog button{display:block;margin:14px auto 0;min-height:44px;padding:0 26px;border-radius:22px;background:#fff;color:#1b1726;font-weight:600}
+
+@media(max-width:1040px){
+  .bar .wrap,.links{gap:16px}
+  .hero{grid-template-columns:minmax(0,1fr);gap:32px;padding-block:32px 56px}
+  .hero>div:first-child{max-width:40em}
+  .example{grid-template:"shot words" auto "code code" auto/370px minmax(0,1fr);column-gap:32px}
+  .step{grid-template:"words" auto "code" auto/minmax(0,1fr);row-gap:16px;margin-bottom:40px}
+  .example:not(.step) .words{align-self:center}
+  .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:680px){
+  .bar,.bar .wrap{display:contents}
+  .switches{position:sticky;top:0;z-index:5;justify-content:space-between;padding:12px 16px;background:var(--groupedPage);border-bottom:1px solid var(--line)}
+  .chip{padding-inline:14px}
+  .links{justify-content:space-between;gap:12px;margin:0;padding:6px 16px}
+  .hero{padding-block:16px 40px}
+  .phones{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:64%;margin-inline:-16px;padding:0 16px 20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;scrollbar-width:none}
+  .phones figure{scroll-snap-align:start}
+  .turn{display:flex}
+  section{padding-block:44px 8px}
+  h2{font-size:27px;margin-bottom:28px}
+  .example:not(.step){grid-template:"words" auto "shot" auto "code" auto/minmax(0,1fr);margin-bottom:44px}
+  .shot{width:min(402px,100vw);margin-block:-4px}
+  .code{margin-top:0}
+  .colors:not(.tiles){grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>
+// The kit's colors in each look: the value, and how much of it there is when it is not all
+const LOOKS = {{colors}}
+const paint = look => {
+  const root = document.documentElement
+  for (const [name, value] of Object.entries(LOOKS[look]))
+    root.style.setProperty(`--${name}`, value.includes(' ') ? `color-mix(in srgb, ${value}, transparent)` : value)
+  root.style.colorScheme = look.split('-')[1]
+}
+// What a person chose here before, and otherwise light or dark as where the page is shown
+const kept = name => { try { return localStorage.getItem(name) } catch { return null } }
+const around = () => document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+let theme = kept('theme') === 'green' ? 'green' : 'purple'
+let mode = ['light', 'dark'].includes(kept('mode')) ? kept('mode') : around()
+paint(`${theme}-${mode}`)
+</script>
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <div class="switches">
+    <div role="group" aria-label="主题"><button class="chip" id="purple">紫色</button><button class="chip" id="green">绿色</button></div>
+    <div role="group" aria-label="外观"><button class="chip" id="light">浅色</button><button class="chip" id="dark">深色</button></div>
+  </div>
+  <nav class="links" aria-label="分类"><a href="#buttons">按钮和选项</a><a href="#rows">卡片和行</a><a href="#glass">玻璃和气泡</a><a href="#colors">颜色</a><a href="#start">接入</a></nav>
+</div></div>
+
+<header class="wrap hero">
+  <div>
+    <h1>iPhone 组件</h1>
+    <p>ui-kit-ios 里的 SwiftUI 组件，配色取自 ui-kit。切换主题和外观，全部画面和色值会一起变。</p>
+    <p>画面都由真实组件在 iPhone 模拟器里画出，并附上对应的代码。</p>
+    <p class="small">提交 {{commit}}，iOS {{system}}<br><a href="https://github.com/aloong-planet/ui-kit-ios">GitHub 仓库</a></p>
+  </div>
+  <div class="phones">
+    <figure>
+      <button aria-label="放大：设置页，有本机卡片"><img data-name="deviceSettings" width="402" height="874" alt="设置页：本机卡片、本机名称、自动接收文件、已接收的文件"></button>
+      <figcaption>设置页，有本机卡片</figcaption>
+    </figure>
+    <figure>
+      <button aria-label="放大：设置页，有计数和分组名"><img data-name="helperSettings" width="402" height="874" alt="设置页：手机审批带计数，笔记同步和连接两组"></button>
+      <figcaption>设置页，有计数和分组名</figcaption>
+    </figure>
+    <figure>
+      <button aria-label="放大：收到文件时的弹窗"><img data-name="offer" width="402" height="874" alt="弹窗：办公室 PC 想发送 2 个文件，接收或拒绝"></button>
+      <figcaption>收到文件时的弹窗</figcaption>
+    </figure>
+  </div>
+  <div class="turn">
+    <button id="back" aria-label="上一个画面"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+    <button id="next" aria-label="下一个画面"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+  </div>
+</header>
+
+<main>
+<section id="buttons"><div class="wrap"><h2>按钮和选项</h2>
+{{example wide-main | WideButton | 宽按钮，主要操作 | 一屏里最重要的那个操作。和所在的容器一样宽，高 50 点，图标可以不要。 | 宽按钮“添加电脑”：平时、按住、停用}}
+{{example wide-gray | WideButton(style: .gray) | 宽按钮，次要操作 | 放在主要操作旁边，用灰底，不抢主要操作的注意力。 | 灰色宽按钮“以后再说”：平时、按住、停用}}
+{{example round-pale | RoundButton(.pale) | 圆形按钮，放在页面上 | 直径 44 点，是 Apple 界面指南里 iOS 控件的默认大小。名称必填，由旁白读出来。 | 圆形加号按钮：平时、按住、停用}}
+{{example round-clear | RoundButton(.clear) | 圆形按钮，浮在内容上 | 透明玻璃，用在下面有内容滚过的地方，比如页头的返回。 | 透明玻璃的圆形返回按钮：平时、按住、停用}}
+{{example message-bar | RoundButton | 圆形按钮，用在输入栏 | 没有输入内容时，发送按钮是停用的。 | 两条输入栏：空的，和已经输入“我到了”的}}
+{{example chips | Chip | 选项 | 几项里选一项。看上去高 36 点，能点的高度是 44 点。点一下试试。 | 三个选项：全部、图片与视频、文档 | one of 全部*, 图片与视频, 文档}}
+</div></section>
+
+<section id="rows"><div class="wrap"><h2>卡片和行</h2>
+{{example card | CardGroup | 分组卡片 | 一组相关的行。上面的组名和下面的说明都可以不写。 | 分组卡片“笔记同步”，有两行和一句说明}}
+{{example rows-link | LinkRow | 进入下一页 | 可以带上当前的内容，或者等待处理的数量。 | 三行：本机名称带内容，手机审批带计数 2，管理插件}}
+{{example rows-toggle | ToggleRow | 开关 | 打开时在两套主题里都是绿色。名称下面可以加一行说明。点一下开关试试。 | 两行开关：自动接收文件、通知 | each of 自动接收文件*, 通知}}
+{{example rows-plain | ValueRow, ActionRow | 内容和操作 | 内容行只显示，不能点。操作行点了就执行，危险操作是红字。 | 三行：助手地址 localhost，重新载入聊天页，移除这台电脑}}
+{{example rows-long | ValueRow | 内容太长 | 一行放不下时，内容自动换到名称下面。 | 笔记位置，长路径换到第二行}}
+{{example rows-states | .disabled(true) | 按住和停用 | 按住时整行换一个底色，停用时整行变淡。 | 一行按住的样子，一行停用的样子}}
+</div></section>
+
+<section id="glass"><div class="wrap"><h2>玻璃和气泡</h2>
+{{example pale-glass | .paleGlass(in:) | 淡色玻璃 | 用在自己的和选中的内容上，任何形状都行。紫色主题是淡紫底，绿色主题不加绿底，只加一圈绿线。 | 本机卡片，手机图标在一个圆里}}
+{{example bubbles | .bubble(isMine:) | 消息气泡 | 自己发的用淡色玻璃，对方发的用灰底。靠近发送者的那个下角更尖。 | 两条消息：对方的在左，自己的在右}}
+{{example clear-glass | .clearGlass(in:) | 透明玻璃 | 后面的内容会模糊地透出来。用在浮在内容上面的控件。 | 海边日落的图片上，浮着两个圆形按钮和一个标题}}
+</div></section>
+
+<section id="colors"><div class="wrap"><h2>颜色</h2>
+<h3>文字和图标</h3>
+<ul class="colors">
+{{color ink | text | 文字和图标}}
+{{color inkSecondary | text | 补充的内容、说明和图注}}
+{{color inkFaint | text | 箭头和停用的内容，太淡，不能用来写要读的字}}
+{{color accent | text | 能点的文字和图标，还有选中的内容}}
+{{color danger | text | 危险操作的文字}}
+</ul>
+<h3>底色和线</h3>
+<ul class="colors">
+{{color groupedPage | ground | 由分组卡片组成的页面}}
+{{color plainPage | ground | 内容直接放在上面的页面，比如聊天}}
+{{color card | ground | 分组卡片}}
+{{color bubble | ground | 对方的消息，还有输入框}}
+{{color well | ground | 灰按钮，还有停用的主要按钮}}
+{{color accentPale | ground | 没有描边的浅底：紫色主题是淡紫，绿色主题是灰}}
+{{color accentSolid | ground | 实心的主题色，只用在计数这么小的地方}}
+{{color onAccentSolid | ground | 实心主题色和图标底色上面的文字、图标}}
+{{color line | ground | 两行之间的线}}
+</ul>
+<h3>图标底色 TileColor</h3>
+<ul class="colors tiles">
+{{tile violet | 紫}}
+{{tile blue | 蓝}}
+{{tile green | 绿}}
+{{tile orange | 橙}}
+{{tile red | 红}}
+{{tile gray | 灰}}
+{{tile rose | 玫红}}
+{{tile teal | 青}}
+</ul>
+</div></section>
+
+<section id="start"><div class="wrap"><h2>接入</h2>
+{{package 添加依赖 | 在 Xcode 里选 File › Add Package Dependencies…，或者写进 Package.swift。还没有发布版本号，所以按提交锁定。 | Package.swift}}
+{{step 选主题 | 写在最外层的界面上，整个 App 都生效，弹出的界面也算。不写就是紫色。 | .theme(_:) | first-theme}}
+{{step 排一页 | 边距和间距用 CardGroupMetrics，页面底色用 .groupedPage。 | CardGroupMetrics | first-page}}
+</div></section>
+</main>
+<footer><div class="wrap">最低支持 iOS 16.4。图标来自 Lucide，示例里的名字、文件和地址都是编的。</div></footer>
+
+<dialog aria-label="放大的画面"><img alt=""><button>关闭</button></dialog>
+
+<script>
+{
+const all = (query, inside = document) => [...inside.querySelectorAll(query)]
+const button = id => document.getElementById(id)
+const pictures = all('img[data-name]')
+const file = (picture, look) => `img/${picture.dataset.name}-${look}.png`
+const near = picture => { const box = picture.getBoundingClientRect(); return box.bottom > -200 && box.top < innerHeight + 200 }
+let turn = 0
+
+// Puts the page in the chosen look. The pictures in sight are fetched first, so that colors and pictures change together.
+async function show(first) {
+  const look = `${theme}-${mode}`, mine = ++turn
+  for (const chip of all('.chip')) chip.setAttribute('aria-pressed', look.split('-').includes(chip.id))
+  if (!first) {
+    const ready = pictures.filter(near).map(picture => { const next = new Image(); next.src = file(picture, look); return next.decode().catch(() => {}) })
+    await Promise.race([Promise.all(ready), new Promise(done => setTimeout(done, 1500))])
+    if (mine !== turn) return
+  }
+  paint(look)
+  for (const picture of pictures) picture.src = file(picture, look)
+  for (const value of all('[data-value]')) value.textContent = LOOKS[look][value.dataset.value]
+}
+const keep = (name, value) => { try { localStorage.setItem(name, value) } catch {} }
+for (const name of ['purple', 'green']) button(name).onclick = () => { keep('theme', theme = name); show() }
+for (const name of ['light', 'dark']) button(name).onclick = () => { keep('mode', mode = name); show() }
+// Light or dark follows what is around the page until a person chooses here.
+const follow = () => { if (!kept('mode') && mode !== around()) { mode = around(); show() } }
+const watcher = new MutationObserver(follow)
+watcher.observe(document.documentElement, { attributeFilter: ['data-theme'] })
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', follow)
+show(true)
+
+for (const choice of all('.shot button')) choice.onclick = () => {
+  if (choice.hasAttribute('aria-pressed')) for (const other of all('button', choice.parentElement)) other.setAttribute('aria-pressed', other === choice)
+  else choice.setAttribute('aria-checked', choice.getAttribute('aria-checked') !== 'true')
+}
+
+for (const copy of all('.copy')) copy.onclick = async () => {
+  const code = copy.closest('.code').querySelector('code')
+  let said = '已复制'
+  try { await navigator.clipboard.writeText(code.textContent) } catch { getSelection().selectAllChildren(code); said = '已选中，请手动复制' }
+  copy.textContent = said
+  setTimeout(() => copy.textContent = '复制', 1600)
+}
+
+// On a narrow screen the phones are a row to swipe through, also by the two buttons and the arrow keys.
+const row = document.querySelector('.phones'), still = matchMedia('(prefers-reduced-motion: reduce)')
+const step = way => row.scrollTo({ left: row.scrollLeft + way * (row.children[1].offsetLeft - row.children[0].offsetLeft), behavior: still.matches ? 'auto' : 'smooth' })
+button('back').onclick = () => step(-1)
+button('next').onclick = () => step(1)
+row.onkeydown = event => {
+  const way = { ArrowLeft: -1, ArrowRight: 1 }[event.key]
+  if (way && row.scrollWidth > row.clientWidth) { event.preventDefault(); step(way) }
+}
+
+const zoom = document.querySelector('dialog'), large = zoom.querySelector('img')
+for (const phone of all('button', row)) phone.onclick = () => {
+  const small = phone.querySelector('img')
+  large.src = small.src
+  large.alt = small.alt
+  zoom.showModal()
+}
+zoom.onclick = event => { if (event.target !== large) zoom.close() }
+
+// The other looks are fetched while nothing else is going on.
+addEventListener('load', () => {
+  if (!navigator.connection?.saveData) (self.requestIdleCallback ?? setTimeout)(() => { for (const look of Object.keys(LOOKS)) for (const picture of pictures) new Image().src = file(picture, look) })
+})
+}
+</script>
+</body>
+</html>

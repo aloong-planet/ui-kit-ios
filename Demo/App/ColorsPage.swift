@@ -56,7 +56,7 @@ private struct Swatches: View {
     }
 }
 
-private extension Color {
+extension Color {
     /// As a design tool writes it: #8B67C9, and how much of it there is when it is not all.
     func hex(_ style: UIUserInterfaceStyle) -> String {
         var red = CGFloat(0), green = CGFloat(0), blue = CGFloat(0), alpha = CGFloat(0)

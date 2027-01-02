@@ -62,12 +62,25 @@ xcodebuild -project Demo/Demo.xcodeproj -scheme Demo -destination 'generic/platf
 `-page rows` as a launch argument opens one page at once, for screenshots; the names are in `DemoPage`. `-theme green`
 does so in green.
 
+## Preview page
+
+`scripts/preview-page.py` makes a web page that shows the kit without a phone: the parts in their states with their code, the
+colors with their values, and three whole screens, in both themes, light and dark. Open `.build/preview-page/index.html` in a
+browser. SwiftUI does not run there, so the page is made of pictures, which the demo draws in an iPhone 17 Pro simulator
+that the script creates and deletes. That takes about a minute. The page shows the kit as it was then: run the script again
+after a change.
+
+`Demo/App/PreviewPage/Examples.swift` has what is drawn, and the code beside a picture is cut out of it. The page and its words
+are in `scripts/preview-page.html`, with a line for each example and each color. The script fails when one of the two has
+something that the other lacks.
+
 ## Development
 
 | Command | What it does |
 |---|---|
 | `xcodebuild test -scheme ui-kit-ios -destination 'platform=iOS Simulator,name=…'` | Tests contrast, sizes and the even color of the buttons |
 | `scripts/theme-colors.py <checkout of ui-kit>` | Takes the shared colors from ui-kit's themes again; with `--check` it only says whether they differ |
+| `scripts/preview-page.py` | Makes the preview page |
 
 A new part, or a new look of one:
 

@@ -16,6 +16,7 @@ struct DemoApp: App {
             .theme(theme)
             .environment(\.switchAppearance, SwitchAppearance { appearance = $0 == .dark ? .light : .dark })
             .preferredColorScheme(appearance.colorScheme)
+            .task { await Pictures.drawIfAsked() }
         }
     }
 
